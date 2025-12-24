@@ -1,0 +1,56 @@
+﻿@{
+    ViewData["Title"] = "Index";
+}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-2">
+            <div class="alert alert-warning">
+                Bağlantı Durumu: <strong id="connstatus">Bekleniyor...</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 offset-2">
+            <div class="card">
+                <div class="card-header">Anlık İstatistikler</div>
+                <div class="card-body">
+                    <h3>Kategori Sayısı: <span id="categoryCount">0</span></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(() => {
+        // 1. Bağlantı Oluştur (Port numarasını kendi API portunla değiştirmeyi unutma!)
+        // SignalR Hub'ı API projesinde olduğu için API'nin adresi girilmeli.
+        var connection = new signalR.HubConnectionBuilder()
+                                    .withUrl("https://localhost:7170/signalrhub")
+                                    .build();
+
+        // 2. Bağlantı Durumunu Ekrana Yaz
+        $("#connstatus").text(connection.state);
+
+        // 3. Bağlantıyı Başlat
+        connection.start().then(() => {
+            $("#connstatus").text(connection.state);
+
+            // Bağlantı kurulunca hemen veriyi iste (Hub'daki metodu tetikle)
+            setInterval(() => {
+                connection.invoke("SendCategoryCount");
+            }, 1000); // Her 1 saniyede bir iste
+
+        }).catch((err) => { console.log(err) });
+
+        // 4. Hub'dan Gelen Veriyi Yakala ("ReceiveCategoryCount" adını Hub'da vermiştik)
+        connection.on("ReceiveCategoryCount", (value) => {
+            $("#categoryCount").text(value);
+        });
+    });
+</script>

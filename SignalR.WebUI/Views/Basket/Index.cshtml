@@ -1,0 +1,123 @@
+﻿@model List<SignalR.EntityLayer.Entities.Basket>
+@{
+    Layout = null;
+    decimal basketTotalPrice = 0;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sepetim</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+        .basket-card { border-radius: 15px; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; background: white; }
+        .product-img { width: 80px; height: 80px; object-fit: cover; border-radius: 10px; }
+        .total-section { background: #343a40; color: white; border-radius: 15px; padding: 20px; position: sticky; bottom: 20px; }
+        .btn-delete { color: #dc3545; background: #ffe6e6; border: none; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+        .btn-delete:hover { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="container py-4">
+        <div class="d-flex align-items-center mb-4">
+            <a href="/Menu/Index?id=@ViewBag.MasaID" class="btn btn-outline-dark me-3 rounded-circle" style="width:40px; height:40px;"><i class="fa-solid fa-arrow-left"></i></a>
+            <h3 class="fw-bold m-0">Sepetim (Masa @ViewBag.MasaID)</h3>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="text-center mt-5">
+                <i class="fa-solid fa-basket-shopping fa-4x text-muted mb-3"></i>
+                <h4>Sepetiniz Boş</h4>
+                <p class="text-muted">Lezzetli yemeklerimizi keşfetmek için menüye dönün.</p>
+                <a href="/Menu/Index?id=@ViewBag.MasaID" class="btn btn-dark rounded-pill px-4">Menüye Dön</a>
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="col-lg-8">
+                    @foreach (var item in Model)
+                    {
+                        basketTotalPrice += item.TotalPrice;
+                        <div class="card basket-card p-3">
+                            <div class="d-flex align-items-center">
+                                <img src="@item.Product.ImageUrl" class="product-img me-3" alt="Ürün">
+                                <div class="flex-grow-1">
+                                    <h5 class="fw-bold mb-1">@item.Product.ProductName</h5>
+                                    <p class="text-muted small mb-0">@item.Product.Description</p>
+                                    <div class="d-flex align-items-center mt-2">
+                                        <span class="fw-bold text-primary">@item.Price ₺</span>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <a href="/Basket/DeleteBasket/@item.BasketID" class="btn-delete" onclick="return confirm('Silmek istediğinize emin misiniz?')">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="total-section shadow">
+                        <h5 class="mb-4">Sipariş Özeti</h5>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Ara Toplam</span>
+                            <span>@basketTotalPrice ₺</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>KDV (%0)</span>
+                            <span>0 ₺</span>
+                        </div>
+                        <hr class="bg-light">
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="fs-4 fw-bold">Toplam</span>
+                            <span class="fs-4 fw-bold">@basketTotalPrice ₺</span>
+                        </div>
+
+                        <form method="post" action="/Basket/CompleteOrder">
+    <input type="hidden" name="menuTableId" value="@ViewBag.MasaID" />
+    <button type="submit" class="btn btn-warning w-100 fw-bold py-3 rounded-pill text-dark">
+        SİPARİŞİ TAMAMLA <i class="fa-solid fa-check ms-2"></i>
+    </button>
+</form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function completeOrder() {
+            
+            Swal.fire({
+                title: 'Sipariş Verilsin mi?',
+                text: "Sepetteki ürünler mutfağa iletilecek.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Evet, Onayla!',
+                cancelButtonText: 'İptal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                     Swal.fire(
+                        'Alındı!',
+                        'Siparişiniz mutfağa iletildi.',
+                        'success'
+                    )
+                }
+            })
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+﻿@using SignalR.EntityLayer.Entities
+@model List<Order>
+
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="content">
+    <div class="container-fluid">
+        <h4 class="page-title">Gelen Siparişler</h4>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Sipariş Listesi</div>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Masa</th>
+                                    <th>Tarih</th>
+                                    <th>Toplam Tutar</th>
+                                    <th>Açıklama</th>
+                                    <th>Durum</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Count > 0)
+                                {
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>@item.OrderID</td>
+                                            <td>
+                                                <span class="badge badge-warning" style="font-size:14px;">
+                                                    Masa @item.MenuTableID
+                                                </span>
+                                            </td>
+                                            <td>@item.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                            <td>@item.TotalPrice ₺</td>
+                                            <td>@item.Description</td>
+                                            <td>
+                                                @if (item.Status)
+                                                {
+                                                    <span class="text-success"><i class="fa fa-check-circle"></i> Ödendi</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-danger"><i class="fa fa-clock"></i> Bekliyor</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a href="/Order/DeleteOrder/@item.OrderID" class="btn btn-danger btn-sm" onclick="return confirm('Siparişi silmek istediğinize emin misiniz?')">
+                                                    <i class="fa fa-trash"></i> Sil
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">
+                                            Henüz hiç sipariş bulunmuyor.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

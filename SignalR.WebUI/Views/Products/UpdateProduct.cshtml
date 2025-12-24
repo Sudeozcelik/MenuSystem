@@ -1,0 +1,46 @@
+﻿@model SignalR.DtoLayer.ProductDto.UpdateProductDto
+
+<div class="container-fluid">
+    <div class="card shadow">
+        <div class="card-header bg-warning text-dark">
+            <h3>Ürün Güncelleme Ekranı</h3>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+
+                <input type="hidden" asp-for="ProductID" />
+                <input type="hidden" asp-for="ProductStatus" />
+
+                <input type="hidden" asp-for="ImageUrl" />
+
+                <div class="mb-3">
+                    <label>Ürün Adı</label>
+                    <input type="text" asp-for="ProductName" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Fiyatı (₺)</label>
+                    <input type="text" asp-for="Price" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Ürün Görseli (Değiştirmek istemiyorsanız boş bırakın)</label>
+                    <input type="file" name="file" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Açıklama</label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label>Kategori Seçin</label>
+                    @Html.DropDownListFor(x => x.CategoryID, (List<SelectListItem>)ViewBag.v, new { @class = "form-control" })
+                </div>
+
+                <button class="btn btn-success">Güncellemeyi Kaydet</button>
+                <a href="/Products/Index" class="btn btn-secondary">İptal</a>
+            </form>
+        </div>
+    </div>
+</div>

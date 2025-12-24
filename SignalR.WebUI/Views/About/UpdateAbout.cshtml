@@ -1,0 +1,22 @@
+﻿@using SignalR.EntityLayer.Entities
+@model About
+@{
+    ViewData["Title"] = "Güncelle"; Layout = "_AdminLayout";
+}
+
+<div class="container mt-5">
+    <h3>Hakkımızda Güncelle</h3>
+    <form method="post">
+        <input type="hidden" asp-for="AboutID" />
+        <label>Başlık</label>
+        <input type="text" asp-for="Title" class="form-control" />
+        <br />
+        <label>Görsel URL</label>
+        <input type="text" asp-for="ImageUrl" class="form-control" />
+        <br />
+        <label>Açıklama</label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <br />
+        <button class="btn btn-success">Güncelle</button>
+    </form>
+</div>

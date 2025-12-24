@@ -1,0 +1,290 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignalR Restoran Paneli</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .wrapper {
+            display: flex;
+            flex: 1;
+        }
+
+        #sidebar {
+            min-width: 250px;
+            max-width: 250px;
+            background: #343a40;
+            color: #fff;
+            transition: all 0.3s;
+        }
+
+            #sidebar .sidebar-header {
+                padding: 20px;
+                background: #343a40;
+                border-bottom: 1px solid #4b545c;
+            }
+
+            #sidebar ul.components {
+                padding: 20px 0;
+                border-bottom: 1px solid #4b545c;
+            }
+
+            #sidebar ul p {
+                color: #fff;
+                padding: 10px;
+            }
+
+            #sidebar ul li a {
+                padding: 15px;
+                font-size: 1.1em;
+                display: block;
+                color: #adb5bd;
+                text-decoration: none;
+            }
+
+                #sidebar ul li a:hover {
+                    color: #fff;
+                    background: #495057;
+                }
+
+            #sidebar ul li.active > a {
+                color: #fff;
+                background: #0d6efd;
+            }
+
+        #content {
+            width: 100%;
+            padding: 20px;
+            min-height: 100vh;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+        }
+
+        .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Bildirim İkonu İçin Badge Ayarı */
+        .notification-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 0.70rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <h3>🍔 Restoran Admin</h3>
+            </div>
+
+            <ul class="list-unstyled components">
+                <li>
+                    <a href="/Products/Index"><i class="fa-solid fa-burger"></i> Ürünler</a>
+                </li>
+                <li>
+                    <a href="/Category/Index"><i class="fa-solid fa-list"></i> Kategoriler</a>
+                </li>
+                <li>
+                    <a href="/About/Index"><i class="fa-solid fa-circle-info"></i> Hakkımızda</a>
+                </li>
+                <li>
+                    <a href="/Booking/Index"><i class="fa-solid fa-calendar-check"></i> Rezervasyonlar</a>
+                </li>
+                <li>
+                    <a href="/MenuTable/TableListByStatus"><i class="fa-solid fa-chair"></i> Masa Durumları</a>
+                </li>
+                <li>
+                    <a href="/Dashboard/Index"><i class="fa-solid fa-chart-line"></i> İstatistikler</a>
+                </li>
+                <li>
+                    <a href="#"><i class="fa-solid fa-gear"></i> Ayarlar</a>
+                </li>
+                <li>
+                    <a href="/Login/LogOut">
+                        <i class="la la-close"></i> <p>Çıkış Yap</p>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div id="content">
+            <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4 rounded">
+                <div class="container-fluid">
+                    <button type="button" id="sidebarCollapse" class="btn btn-dark">
+                        <i class="fas fa-bars"></i>
+                    </button>
+
+                    <span class="ms-3 fw-bold text-primary fs-5">Yönetim Paneli</span>
+
+                    <div class="collapse navbar-collapse justify-content-end">
+                        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle position-relative" href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-bell fa-lg text-secondary"></i>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationcount">
+                                        0
+                                    </span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end p-0" aria-labelledby="notificationDropdown" style="min-width: 320px; border:none; shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);">
+                                    <li class="p-3 bg-primary text-white d-flex justify-content-between align-items-center rounded-top">
+                                        <h6 class="mb-0">Bildirimler</h6>
+                                        <span class="badge bg-white text-primary"><span id="notificationcount_sub">0</span> Yeni</span>
+                                    </li>
+
+                                    <div id="notificationlist" style="max-height: 300px; overflow-y: auto;">
+                                    <li class="text-center p-3 text-muted">Yükleniyor...</li>
+                    </div>
+
+                    <li><hr class="dropdown-divider m-0"></li>
+                    <li><a class="dropdown-item text-center p-2 text-primary fw-bold" href="#">Tümünü Gör</a></li>
+                    </ul>
+                    </li>
+                    <li class="nav-item ms-3">
+                        <a class="nav-link" href="#"><i class="fa-solid fa-user-circle fa-lg"></i></a>
+                    </li>
+                    </ul>
+                </div>
+        </div>
+        </nav>
+
+        @RenderBody()
+
+    </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+
+    <script>
+        document.getElementById('sidebarCollapse').addEventListener('click', function () {
+            var sidebar = document.getElementById('sidebar');
+            if (sidebar.style.marginLeft === '-250px') {
+                sidebar.style.marginLeft = '0';
+            } else {
+                sidebar.style.marginLeft = '-250px';
+            }
+        });
+    </script>
+
+    <script type="text/javascript">
+        $(document).ready(() => {
+            // API Portun: 7170 (LaunchSettings'ten doğrulandı)
+            var apiPort = "7170";
+
+            var connection = new signalR.HubConnectionBuilder()
+                .withUrl(`https://localhost:${apiPort}/SignalRHub`)
+                .build();
+
+            connection.start().then(() => {
+                console.log("Bildirim Sistemi Bağlandı!");
+
+                // Her 1 saniyede bir bildirimleri güncelle
+                setInterval(() => {
+                    connection.invoke("SendNotification");
+                }, 1000);
+
+            }).catch((err) => {
+                console.log("Bağlantı Hatası: " + err);
+            });
+
+            // 1. Bildirim Sayısını Güncelle
+            connection.on("ReceiveNotificationCount", (value) => {
+                $("#notificationcount").text(value);
+                $("#notificationcount_sub").text(value);
+            });
+
+            // 2. Bildirim Listesini Güncelle
+            connection.on("ReceiveNotificationList", (value) => {
+                let notifHtml = "";
+
+                if(value.length === 0) {
+                    notifHtml = '<li class="text-center p-3 text-muted"><small>Okunmamış bildirim yok.</small></li>';
+                } else {
+                    $.each(value, (index, item) => {
+                        // Tarihi düzgün formata çevir
+                        let date = new Date(item.date).toLocaleDateString("tr-TR");
+
+                        // İkon sınıfı (veritabanından gelir, yoksa varsayılan atanır)
+                        let iconClass = item.icon ? item.icon : "fa-solid fa-bell";
+                        // Eğer eski ikon setinden (la la-bell) geliyorsa fontawesome'a çevirebilirsin veya olduğu gibi bırakabilirsin.
+                        // Örn: item.type 'success' ise yeşil, 'warning' ise sarı ikon yapabiliriz.
+                        let colorClass = item.type === "success" ? "text-success" : (item.type === "warning" ? "text-warning" : "text-primary");
+
+                        notifHtml += `
+                        <li>
+                            <a class="dropdown-item d-flex align-items-start p-3 border-bottom" href="#">
+                                <div class="me-3 mt-1">
+                                    <i class="${iconClass} ${colorClass} fs-5"></i>
+                                </div>
+                                <div>
+                                    <p class="mb-0 small fw-bold text-dark">${item.description}</p>
+                                    <span class="text-muted" style="font-size: 0.75rem;">${date}</span>
+                                </div>
+                            </a>
+                        </li>
+                        `;
+                    });
+                }
+                $("#notificationlist").html(notifHtml);
+            });
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            // 1. Bağlantıyı Oluştur
+            var connection = new signalR.HubConnectionBuilder().withUrl("/signalrhub").build();
+
+            // 2. Bağlantıyı Başlat
+            connection.start().then(() => {
+                console.log("SignalR Bağlantısı Başarılı!");
+            }).catch((err) => {
+                console.log("Hata: " + err);
+            });
+
+            // 3. Bildirim Gelirse Ne Yapayım? (Dinleme Modu)
+            connection.on("ReceiveNotification", (value) => {
+                // Ekrana güzel bir uyarı çıkart
+                Swal.fire({
+                    position: 'top-end', // Sağ üstte
+                    icon: 'info',        // Bilgi ikonu
+                    title: 'Yeni Sipariş!',
+                    text: value,         // Controller'dan gelen mesaj ("Masa 1 sipariş verdi")
+                    showConfirmButton: false,
+                    timer: 3000,         // 3 saniye sonra kaybol
+                    toast: true          // Bildirim balonu modunda aç
+                });
+
+                // Eğer Admin şu an "Siparişler" sayfasındaysa, listeyi güncellemesi için sayfayı yenile
+                if (window.location.href.includes("/Order/Index") || window.location.href.includes("/Order")) {
+                    setTimeout(() => { window.location.reload(); }, 2000);
+                }
+            });
+        });
+    </script>
+</body> ```
+
+</html>

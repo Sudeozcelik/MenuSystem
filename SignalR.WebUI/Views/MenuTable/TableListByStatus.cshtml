@@ -1,0 +1,107 @@
+﻿@{
+    ViewData["Title"] = "TableListByStatus";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+
+<div class="content">
+    <div class="container-fluid">
+        <h4 class="page-title">Anlık Masa Durumları</h4>
+
+        <div class="row" id="tablelist">
+            <div class="col-12">
+                <div class="alert alert-warning" id="statusMessage">
+                    Sunucuya bağlanılıyor (Port: 7170)...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(() => {
+
+        var apiPort = "7170";
+
+        var connection = new signalR.HubConnectionBuilder()
+            .withUrl(`https://localhost:${apiPort}/SignalRHub`)
+            .build();
+
+        connection.start().then(() => {
+            console.log("Bağlantı Başarılı!");
+            $("#statusMessage").hide();
+
+            
+            invokeTableStatus();
+
+           
+            setInterval(() => {
+                invokeTableStatus();
+            }, 1000);
+
+        }).catch((err) => {
+            console.error(err);
+            $("#tablelist").html(`
+                <div class="alert alert-danger">
+                    <b>Bağlantı Hatası!</b><br>
+                    API projesini başlattın mı?<br>
+                    Şu an <b>https://localhost:7170</b> adresine bağlanmaya çalışıyoruz.<br>
+                    CORS izinleri Program.cs'de verildi mi?
+                </div>
+            `);
+        });
+
+        function invokeTableStatus() {
+            connection.invoke("GetMenuTableStatus").catch(err => console.error(err));
+        }
+
+        connection.on("ReceiveMenuTableStatus", (value) => {
+            let tablehtml = "";
+
+            $.each(value, (index, item) => {
+               
+                let colorClass = item.status === true ? "bg-danger" : "bg-success";
+                let statusText = item.status === true ? "Dolu" : "Boş";
+                let icon = item.status === true ? "la-user" : "la-cutlery";
+
+                tablehtml += `
+                    <div class="col-md-3">
+                        <div class="card card-stats ${colorClass}" style="border-radius: 10px; cursor: pointer;" onclick="closeTable(${item.menuTableID})">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-5">
+                                        <div class="icon-big text-center">
+                                            <i class="la ${icon}" style="font-size:40px; color:white;"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-7 col-stats">
+                                        <div class="numbers">
+                                            <p class="card-category" style="color:white; font-size: 16px; font-weight:bold;">${item.name}</p>
+                                            <h4 class="card-title" style="color:white; font-size: 24px;">${statusText}</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            $("#tablelist").html(tablehtml);
+        });
+    });
+
+   
+    function closeTable(id) {
+        if (confirm("Masayı kapatıp hesabı sonlandırmak istiyor musunuz?")) {
+            
+            let apiPort = "7170";
+            $.get(`https://localhost:${apiPort}/api/MenuTable/ChangeMenuTableStatusToFalse/${id}`, function () {
+              
+                console.log("Masa kapatıldı.");
+            }).fail(function() {
+                alert("Hata oluştu! API çalışıyor mu?");
+            });
+        }
+    }
+</script>
